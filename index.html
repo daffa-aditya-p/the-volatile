@@ -1,0 +1,1135 @@
+<!DOCTYPE html>
+<html lang="id" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    
+    <!-- SEO Meta Tags -->
+    <title>Sistem Monitoring Suhu & Kelembaban Tanaman IoT Berbasis ESP32 | SMK Negeri 26 Jakarta</title>
+    <meta name="description" content="Proyek inovasi sistem monitoring suhu dan kelembaban tanaman otomatis berbasis ESP32, DHT11, dan sensor kelembaban tanah untuk smart farming. Dikembangkan oleh siswa SIJA SMK Negeri 26 Jakarta.">
+    <meta name="keywords" content="Monitoring Suhu Tanaman, Kelembaban Tanah IoT, ESP32, DHT11, Smart Farming, SMK Negeri 26 Jakarta, SIJA, IoT Pertanian, Sensor Kelembaban, LCD I2C">
+    <meta name="author" content="The founder volatile">
+    
+    <!-- Open Graph Meta Tags -->
+    <meta property="og:title" content="Sistem Monitoring Suhu & Kelembaban Tanaman IoT Berbasis ESP32">
+    <meta property="og:description" content="Proyek inovasi SMK Negeri 26 Jakarta untuk monitoring kondisi tanaman secara real-time menggunakan teknologi IoT dengan ESP32, DHT11, dan sensor kelembaban tanah.">
+    <meta property="og:image" content="https://images.unsplash.com/photo-1530836369250-ef72a3f5cda8?w=1200&h=630&fit=crop">
+    <meta property="og:type" content="website">
+    
+    <!-- Favicon -->
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🌿</text></svg>">
+    
+    <!-- Google Fonts - Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        'inter': ['Inter', 'sans-serif'],
+                    },
+                    animation: {
+                        'fade-in-up': 'fadeInUp 0.8s ease-out',
+                        'fade-in-down': 'fadeInDown 0.8s ease-out',
+                        'slide-in-left': 'slideInLeft 0.8s ease-out',
+                        'slide-in-right': 'slideInRight 0.8s ease-out',
+                        'pulse-slow': 'pulse 3s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+                    },
+                    keyframes: {
+                        fadeInUp: {
+                            '0%': { opacity: '0', transform: 'translateY(30px)' },
+                            '100%': { opacity: '1', transform: 'translateY(0)' },
+                        },
+                        fadeInDown: {
+                            '0%': { opacity: '0', transform: 'translateY(-30px)' },
+                            '100%': { opacity: '1', transform: 'translateY(0)' },
+                        },
+                        slideInLeft: {
+                            '0%': { opacity: '0', transform: 'translateX(-50px)' },
+                            '100%': { opacity: '1', transform: 'translateX(0)' },
+                        },
+                        slideInRight: {
+                            '0%': { opacity: '0', transform: 'translateX(50px)' },
+                            '100%': { opacity: '1', transform: 'translateX(0)' },
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Inter', sans-serif;
+            overflow-x: hidden;
+        }
+        
+        .gradient-teks {
+            background: linear-gradient(135deg, #10b981 0%, #84cc16 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        
+        .kartu-fitur {
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        
+        .kartu-fitur:hover {
+            transform: translateY(-12px) scale(1.02);
+        }
+        
+        .tombol-utama {
+            position: relative;
+            overflow: hidden;
+            transition: all 0.3s ease;
+        }
+        
+        .tombol-utama::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.3), transparent);
+            transition: left 0.5s;
+        }
+        
+        .tombol-utama:hover::before {
+            left: 100%;
+        }
+        
+        .ikon-fitur {
+            transition: all 0.4s ease;
+        }
+        
+        .kartu-fitur:hover .ikon-fitur {
+            transform: scale(1.15) rotate(5deg);
+        }
+        
+        .latar-belakang-hero {
+            background: linear-gradient(135deg, #f0fdf4 0%, #ecfccb 50%, #ffffff 100%);
+            position: relative;
+        }
+        
+        .latar-belakang-hero::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-image: 
+                radial-gradient(circle at 20% 50%, rgba(16, 185, 129, 0.08) 0%, transparent 50%),
+                radial-gradient(circle at 80% 80%, rgba(132, 204, 22, 0.08) 0%, transparent 50%);
+            pointer-events: none;
+        }
+        
+        .garis-dekorasi {
+            height: 4px;
+            width: 80px;
+            background: linear-gradient(90deg, #10b981, #84cc16);
+            border-radius: 2px;
+        }
+        
+        @keyframes mengambang {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-20px); }
+        }
+        
+        .animasi-mengambang {
+            animation: mengambang 3s ease-in-out infinite;
+        }
+        
+        .bayangan-elegan {
+            box-shadow: 0 10px 40px rgba(16, 185, 129, 0.12);
+        }
+        
+        .bayangan-hover {
+            transition: box-shadow 0.3s ease;
+        }
+        
+        .bayangan-hover:hover {
+            box-shadow: 0 20px 60px rgba(16, 185, 129, 0.25);
+        }
+
+        .tombol-chatbot {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            width: 65px;
+            height: 65px;
+            background: linear-gradient(135deg, #10b981 0%, #84cc16 100%);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 28px;
+            cursor: pointer;
+            box-shadow: 0 8px 25px rgba(16, 185, 129, 0.4);
+            transition: all 0.3s ease;
+            z-index: 1000;
+            animation: pulse-slow 3s infinite;
+        }
+        
+        .tombol-chatbot:hover {
+            transform: scale(1.15);
+            box-shadow: 0 12px 40px rgba(16, 185, 129, 0.6);
+        }
+        
+        .tombol-chatbot:active {
+            transform: scale(0.95);
+        }
+
+        .kartu-alasan {
+            background: linear-gradient(135deg, #ffffff 0%, #f0fdf4 100%);
+            border: 1px solid rgba(16, 185, 129, 0.1);
+        }
+
+        .badge-teknologi {
+            background: rgba(255, 255, 255, 0.2);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Navigasi -->
+    <nav class="fixed w-full top-0 z-50 bg-white/90 backdrop-blur-md border-b border-gray-100 transition-all duration-300">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-20">
+                <div class="flex items-center space-x-3">
+                    <div class="w-12 h-12 bg-gradient-to-r from-green-500 to-lime-400 rounded-xl flex items-center justify-center shadow-lg">
+                        <i class="fas fa-leaf text-white text-xl"></i>
+                    </div>
+                    <div>
+                        <h1 class="text-xl font-bold text-gray-800">Growmate</h1>
+                        <p class="text-xs text-gray-500">SMKN 26 Jakarta</p>
+                    </div>
+                </div>
+                <div class="hidden md:flex space-x-8">
+                    <a href="#beranda" class="text-gray-700 hover:text-green-600 font-medium transition-colors">Beranda</a>
+                    <a href="#alasan" class="text-gray-700 hover:text-green-600 font-medium transition-colors">Mengapa Proyek Ini?</a>
+                    <a href="#fitur" class="text-gray-700 hover:text-green-600 font-medium transition-colors">Fitur</a>
+                    <a href="#tentang" class="text-gray-700 hover:text-green-600 font-medium transition-colors">Tentang</a>
+                </div>
+                <a href="/assets/esp32_project.zip" download class="hidden md:block px-6 py-2.5 bg-gradient-to-r from-green-500 to-lime-400 text-white font-semibold rounded-lg hover:shadow-lg transition-all">
+                    <i class="fas fa-download mr-2"></i>Unduh Script
+                </a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section id="beranda" class="min-h-screen flex items-center justify-center px-4 py-32 latar-belakang-hero relative">
+        <div class="max-w-7xl mx-auto">
+            <div class="grid md:grid-cols-2 gap-16 items-center">
+                <!-- Konten Kiri -->
+                <div class="space-y-8 animate-fade-in-up">
+                    <div class="inline-block">
+                        <span class="px-4 py-2 bg-green-100 text-green-700 rounded-full text-sm font-semibold shadow-sm">
+                            <i class="fas fa-microchip mr-2"></i>Smart Planting IoT 2025
+                        </span>
+                    </div>
+                    
+                    <h1 class="text-5xl md:text-6xl lg:text-7xl font-black leading-tight">
+                        <span class="text-gray-800">Sistem Monitoring</span><br>
+                        <span class="gradient-teks">Suhu & Kelembaban</span><br>
+                        <span class="text-gray-800">Tanaman Otomatis</span>
+                    </h1>
+                    
+                    <p class="text-xl text-gray-600 leading-relaxed max-w-xl">
+                        Proyek inovasi <span class="font-semibold text-green-600">SMK Negeri 26 Jakarta</span> berbasis <span class="font-semibold text-green-600">ESP32, DHT11, & Sensor Kelembaban Tanah</span>. Solusi cerdas untuk monitoring kondisi tanaman secara real-time dalam mendukung perawatan tanaman.
+                    </p>
+                    
+                    <div class="flex flex-col sm:flex-row gap-4">
+                        <a href="/assets/esp32_project.zip" download class="tombol-utama group px-8 py-4 bg-gradient-to-r from-green-500 to-lime-400 text-white font-bold text-lg rounded-xl shadow-xl hover:shadow-2xl transform hover:scale-105 transition-all inline-flex items-center justify-center">
+                            <i class="fas fa-download mr-3 group-hover:animate-bounce"></i>
+                            Download Script
+                        </a>
+                        <a href="#fitur" class="px-8 py-4 bg-white text-gray-800 font-bold text-lg rounded-xl shadow-lg hover:shadow-xl transform hover:scale-105 transition-all inline-flex items-center justify-center border-2 border-gray-200">
+                            <i class="fas fa-info-circle mr-3"></i>
+                            Pelajari Lebih Lanjut
+                        </a>
+                    </div>
+                    
+                    <!-- Statistik Mini -->
+                    <div class="grid grid-cols-3 gap-6 pt-8">
+                        <div class="text-center">
+                            <div class="text-3xl font-black gradient-teks">24/7</div>
+                            <div class="text-sm text-gray-600 mt-1 font-medium">Monitoring</div>
+                        </div>
+                        <div class="text-center">
+                            <div class="text-3xl font-black gradient-teks">Real-time</div>
+                            <div class="text-sm text-gray-600 mt-1 font-medium">Data Display</div>
+                        </div>
+                        <div class="text-center">
+                            <div class="text-3xl font-black gradient-teks">IoT</div>
+                            <div class="text-sm text-gray-600 mt-1 font-medium">Technology</div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Konten Kanan - Dashboard Mockup -->
+                <div class="relative hidden md:block">
+                    <div class="animasi-mengambang">
+                        <div class="relative">
+                            <!-- Card Utama Dashboard -->
+                            <div class="bg-white rounded-3xl shadow-2xl p-8 bayangan-elegan">
+                                <div class="flex items-center justify-between mb-6">
+                                    <h3 class="text-2xl font-bold text-gray-800">
+                                        <i class="fas fa-chart-line text-green-600 mr-2"></i>
+                                        Dashboard Monitor
+                                    </h3>
+                                    <div class="flex items-center space-x-2">
+                                        <div class="w-2.5 h-2.5 bg-green-500 rounded-full animate-pulse"></div>
+                                        <span class="text-sm text-gray-500 font-medium">Live</span>
+                                    </div>
+                                </div>
+                                
+                                <!-- Suhu -->
+                                <div class="bg-gradient-to-r from-red-50 to-orange-50 rounded-2xl p-6 mb-4">
+                                    <div class="flex items-center justify-between mb-3">
+                                        <span class="text-gray-700 font-semibold flex items-center">
+                                            <i class="fas fa-thermometer-half text-red-500 mr-2"></i>
+                                            Suhu Udara
+                                        </span>
+                                    </div>
+                                    <div class="flex items-baseline space-x-2">
+                                        <div class="text-5xl font-black text-red-600">28</div>
+                                        <div class="text-2xl text-red-500 font-bold">°C</div>
+                                    </div>
+                                    <p class="text-xs text-gray-500 mt-2">Kondisi: Optimal untuk pertumbuhan</p>
+                                </div>
+                                
+                                <!-- Kelembaban Udara -->
+                                <div class="bg-gradient-to-r from-blue-50 to-cyan-50 rounded-2xl p-6 mb-4">
+                                    <div class="flex items-center justify-between mb-3">
+                                        <span class="text-gray-700 font-semibold flex items-center">
+                                            <i class="fas fa-cloud text-blue-500 mr-2"></i>
+                                            Kelembaban Udara
+                                        </span>
+                                    </div>
+                                    <div class="flex items-baseline space-x-2">
+                                        <div class="text-5xl font-black text-blue-600">65</div>
+                                        <div class="text-2xl text-blue-500 font-bold">%</div>
+                                    </div>
+                                    <div class="w-full bg-gray-200 rounded-full h-2.5 mt-3">
+                                        <div class="bg-gradient-to-r from-blue-500 to-cyan-400 h-2.5 rounded-full" style="width: 65%"></div>
+                                    </div>
+                                </div>
+                                
+                                <!-- Kelembaban Tanah -->
+                                <div class="bg-gradient-to-r from-green-50 to-lime-50 rounded-2xl p-6">
+                                    <div class="flex items-center justify-between mb-3">
+                                        <span class="text-gray-700 font-semibold flex items-center">
+                                            <i class="fas fa-seedling text-green-500 mr-2"></i>
+                                            Kelembaban Tanah
+                                        </span>
+                                    </div>
+                                    <div class="flex items-baseline space-x-2">
+                                        <div class="text-5xl font-black text-green-600">72</div>
+                                        <div class="text-2xl text-green-500 font-bold">%</div>
+                                    </div>
+                                    <div class="w-full bg-gray-200 rounded-full h-2.5 mt-3">
+                                        <div class="bg-gradient-to-r from-green-500 to-lime-400 h-2.5 rounded-full" style="width: 72%"></div>
+                                    </div>
+                                </div>
+                                
+                                <!-- Update Time -->
+                                <div class="flex items-center justify-between text-xs text-gray-400 mt-6 pt-4 border-t border-gray-100">
+                                    <span><i class="far fa-clock mr-1"></i>Terakhir diperbarui</span>
+                                    <span class="font-semibold">2 menit yang lalu</span>
+                                </div>
+                            </div>
+                            
+                            <!-- Floating Icons -->
+                            <div class="absolute -top-6 -right-6 w-16 h-16 bg-gradient-to-r from-green-500 to-lime-400 rounded-2xl flex items-center justify-center shadow-xl transform rotate-12 hover:rotate-0 transition-transform">
+                                <i class="fas fa-wifi text-white text-2xl"></i>
+                            </div>
+                            <div class="absolute -bottom-6 -left-6 w-16 h-16 bg-gradient-to-r from-blue-500 to-cyan-400 rounded-2xl flex items-center justify-center shadow-xl transform -rotate-12 hover:rotate-0 transition-transform">
+                                <i class="fas fa-display text-white text-2xl"></i>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Mengapa Proyek Ini Dipilih -->
+    <section id="alasan" class="py-24 px-4 bg-white">
+        <div class="max-w-7xl mx-auto">
+            <div class="text-center mb-16">
+                <span class="text-green-600 font-semibold text-sm uppercase tracking-wider">Latar Belakang Proyek</span>
+                <h2 class="text-4xl md:text-5xl font-black mt-3 mb-4 text-gray-800">
+                    Mengapa Proyek Ini Dipilih?
+                </h2>
+                <div class="garis-dekorasi mx-auto mb-6"></div>
+                <p class="text-gray-600 text-lg max-w-3xl mx-auto leading-relaxed">
+                    Berdasarkan riset dan studi kasus tentang penerapan IoT dalam perawatan tanaman modern, berikut adalah tiga alasan mendasar pemilihan proyek ini
+                </p>
+            </div>
+            
+            <div class="grid md:grid-cols-3 gap-8">
+                <!-- Alasan 1 -->
+                <div class="kartu-fitur kartu-alasan p-10 rounded-2xl bayangan-hover">
+                    <div class="w-20 h-20 bg-gradient-to-r from-green-500 to-lime-400 rounded-2xl flex items-center justify-center mb-6 ikon-fitur shadow-lg">
+                        <i class="fas fa-chart-line text-white text-3xl"></i>
+                    </div>
+                    <h3 class="text-2xl font-bold mb-4 text-gray-800">Meningkatkan Efisiensi dan Akurasi</h3>
+                    <p class="text-gray-600 leading-relaxed mb-4">
+                        Sistem monitoring otomatis memungkinkan pemantauan suhu dan kelembaban secara <span class="font-semibold text-green-600">real-time dan berkesinambungan</span>. Perubahan kecil pada suhu dan kelembaban dapat berdampak besar pada pertumbuhan tanaman.
+                    </p>
+                    <p class="text-gray-600 leading-relaxed">
+                        Sensor DHT11 yang terhubung ke ESP32 mengambil data secara berkala, kemudian ditampilkan pada <span class="font-semibold text-green-600">LCD I2C 16x2</span> untuk monitoring lokal, sehingga petani tidak harus melakukan pengecekan manual setiap waktu.
+                    </p>
+                    <div class="mt-6 pt-4 border-t border-gray-200">
+                        <span class="text-sm text-green-600 font-semibold">
+                            <i class="fas fa-check-circle mr-1"></i>
+                            Data akurat & real-time
+                        </span>
+                    </div>
+                </div>
+                
+                <!-- Alasan 2 -->
+                <div class="kartu-fitur kartu-alasan p-10 rounded-2xl bayangan-hover">
+                    <div class="w-20 h-20 bg-gradient-to-r from-green-500 to-lime-400 rounded-2xl flex items-center justify-center mb-6 ikon-fitur shadow-lg">
+                        <i class="fas fa-user-check text-white text-3xl"></i>
+                    </div>
+                    <h3 class="text-2xl font-bold mb-4 text-gray-800">Mengurangi Human Error dan Hemat Tenaga</h3>
+                    <p class="text-gray-600 leading-relaxed mb-4">
+                        Dengan sistem monitoring otomatis, <span class="font-semibold text-green-600">kesalahan pengamatan manual dapat diminimalisir</span>. Masyarakat tidak perlu melakukan pengecekan lapangan setiap waktu, terutama jika dia mempunyai perkerjaan yang berat.
+                    </p>
+                    <p class="text-gray-600 leading-relaxed">
+                        Sistem ini membantu masyrakat rumah dan pemilik kebun rumah untuk fokus pada kegiatan lain yang lebih produktif, sambil tetap memastikan tanaman dalam kondisi optimal melalui <span class="font-semibold text-green-600">tampilan LCD yang informatif</span>.
+                    </p>
+                    <div class="mt-6 pt-4 border-t border-gray-200">
+                        <span class="text-sm text-green-600 font-semibold">
+                            <i class="fas fa-check-circle mr-1"></i>
+                            Otomatis & efisien
+                        </span>
+                    </div>
+                </div>
+                
+                <!-- Alasan 3 -->
+                <div class="kartu-fitur kartu-alasan p-10 rounded-2xl bayangan-hover">
+                    <div class="w-20 h-20 bg-gradient-to-r from-green-500 to-lime-400 rounded-2xl flex items-center justify-center mb-6 ikon-fitur shadow-lg">
+                        <i class="fas fa-bolt text-white text-3xl"></i>
+                    </div>
+                    <h3 class="text-2xl font-bold mb-4 text-gray-800">Mendukung Pengambilan Keputusan Cepat</h3>
+                    <p class="text-gray-600 leading-relaxed mb-4">
+                        Data yang dihasilkan ditampilkan secara <span class="font-semibold text-green-600">real-time di LCD lokal</span>. Jika terjadi perubahan suhu atau kelembaban yang ekstrem, tindakan dapat diambil segera seperti penyiraman manual atau penyesuaian lingkungan.
+                    </p>
+                    <p class="text-gray-600 leading-relaxed">
+                        Hal ini sangat penting untuk <span class="font-semibold text-green-600">menekan risiko gagal panen</span> akibat stres lingkungan. Suhu dan kelembaban berpengaruh langsung terhadap fotosintesis, pertumbuhan akar, serta penyerapan nutrisi oleh tanaman.
+                    </p>
+                    <div class="mt-6 pt-4 border-t border-gray-200">
+                        <span class="text-sm text-green-600 font-semibold">
+                            <i class="fas fa-check-circle mr-1"></i>
+                            Respon cepat & tepat
+                        </span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tambahan Info Box -->
+            <div class="mt-16 bg-gradient-to-r from-green-500 to-lime-400 rounded-3xl p-10 text-white shadow-2xl">
+                <div class="grid md:grid-cols-2 gap-8 items-center">
+                    <div>
+                        <h3 class="text-3xl font-bold mb-4">
+                            <i class="fas fa-lightbulb mr-3"></i>
+                            Kenapa LCD I2C 16x2?
+                        </h3>
+                        <p class="text-green-50 leading-relaxed mb-4">
+                            LCD I2C 16x2 memungkinkan petani <span class="font-semibold text-white">melihat data sensor secara langsung di lahan</span> tanpa perlu perangkat tambahan seperti smartphone atau laptop. Sangat praktis untuk area pertanian pedesaan yang minim jaringan internet.
+                        </p>
+                        <p class="text-green-50 leading-relaxed">
+                            Protokol I2C menghemat jumlah pin pada mikrokontroler, membuat instalasi lebih mudah dan efisien dalam pengembangan perangkat monitoring IoT.
+                        </p>
+                    </div>
+                    <div class="bg-white/10 backdrop-blur-sm rounded-2xl p-8 border border-white/20">
+                        <div class="space-y-4">
+                            <div class="flex items-start space-x-3">
+                                <i class="fas fa-check-circle text-2xl mt-1"></i>
+                                <div>
+                                    <h4 class="font-bold text-lg mb-1">Tampilan Real-Time Lokal</h4>
+                                    <p class="text-sm text-green-50">Data langsung terlihat tanpa perlu koneksi internet</p>
+                                </div>
+                            </div>
+                            <div class="flex items-start space-x-3">
+                                <i class="fas fa-check-circle text-2xl mt-1"></i>
+                                <div>
+                                    <h4 class="font-bold text-lg mb-1">Hemat Energi & Praktis</h4>
+                                    <p class="text-sm text-green-50">Cocok untuk area pedesaan dengan infrastruktur terbatas</p>
+                                </div>
+                            </div>
+                            <div class="flex items-start space-x-3">
+                                <i class="fas fa-check-circle text-2xl mt-1"></i>
+                                <div>
+                                    <h4 class="font-bold text-lg mb-1">Instalasi Sederhana</h4>
+                                    <p class="text-sm text-green-50">I2C hanya butuh 2 pin komunikasi (SDA & SCL)</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Fitur Unggulan -->
+    <section id="fitur" class="py-24 px-4 bg-gradient-to-b from-gray-50 to-white">
+        <div class="max-w-7xl mx-auto">
+            <div class="text-center mb-16">
+                <span class="text-green-600 font-semibold text-sm uppercase tracking-wider">Kemampuan Sistem</span>
+                <h2 class="text-4xl md:text-5xl font-black mt-3 mb-4 text-gray-800">
+                    Fitur Unggulan
+                </h2>
+                <div class="garis-dekorasi mx-auto mb-6"></div>
+                <p class="text-gray-600 text-lg max-w-3xl mx-auto leading-relaxed">
+                    Teknologi canggih yang terintegrasi dalam satu sistem monitoring cerdas untuk pertanian presisi
+                </p>
+            </div>
+            
+            <div class="grid md:grid-cols-3 gap-8 mb-16">
+                <!-- Fitur 1 -->
+                <div class="kartu-fitur bg-white p-10 rounded-2xl bayangan-elegan bayangan-hover border border-gray-100">
+                    <div class="w-20 h-20 bg-gradient-to-r from-red-500 to-orange-400 rounded-2xl flex items-center justify-center mb-6 ikon-fitur shadow-lg">
+                        <i class="fas fa-thermometer-half text-white text-3xl"></i>
+                    </div>
+                    <h3 class="text-2xl font-bold mb-4 text-gray-800">Monitoring Suhu Real-time</h3>
+                    <p class="text-gray-600 leading-relaxed mb-4">
+                        Sensor <span class="font-semibold text-red-600">DHT11</span> mengukur suhu udara dengan akurasi tinggi. Data suhu ditampilkan secara real-time pada LCD I2C 16x2, memungkinkan monitoring langsung kondisi lingkungan tanaman.
+                    </p>
+                    <p class="text-gray-600 leading-relaxed mb-6">
+                        Suhu yang optimal sangat penting untuk proses <span class="font-semibold text-red-600">fotosintesis dan metabolisme tanaman</span>. Sistem ini membantu mendeteksi kondisi suhu ekstrem yang dapat menghambat pertumbuhan.
+                    </p>
+                    <div class="flex items-center space-x-2 text-sm text-red-600 font-semibold">
+                        <i class="fas fa-check-circle"></i>
+                        <span>Akurasi ±2°C</span>
+                    </div>
+                </div>
+                
+                <!-- Fitur 2 -->
+                <div class="kartu-fitur bg-white p-10 rounded-2xl bayangan-elegan bayangan-hover border border-gray-100">
+                    <div class="w-20 h-20 bg-gradient-to-r from-blue-500 to-cyan-400 rounded-2xl flex items-center justify-center mb-6 ikon-fitur shadow-lg">
+                        <i class="fas fa-cloud text-white text-3xl"></i>
+                    </div>
+                    <h3 class="text-2xl font-bold mb-4 text-gray-800">Monitoring Kelembaban Udara</h3>
+                    <p class="text-gray-600 leading-relaxed mb-4">
+                        Sensor <span class="font-semibold text-blue-600">DHT11</span> juga membaca kelembaban udara (humidity) yang sangat berpengaruh terhadap transpirasi dan penyerapan air oleh tanaman. Data ditampilkan dalam persentase yang mudah dipahami.
+                    </p>
+                    <p class="text-gray-600 leading-relaxed mb-6">
+                        Kelembaban udara yang tepat mencegah <span class="font-semibold text-blue-600">kekeringan atau kelembaban berlebih</span> yang dapat menyebabkan penyakit pada tanaman seperti jamur atau busuk akar.
+                    </p>
+                    <div class="flex items-center space-x-2 text-sm text-blue-600 font-semibold">
+                        <i class="fas fa-check-circle"></i>
+                        <span>Range 20-90% RH</span>
+                    </div>
+                </div>
+                
+                <!-- Fitur 3 -->
+                <div class="kartu-fitur bg-white p-10 rounded-2xl bayangan-elegan bayangan-hover border border-gray-100">
+                    <div class="w-20 h-20 bg-gradient-to-r from-green-500 to-lime-400 rounded-2xl flex items-center justify-center mb-6 ikon-fitur shadow-lg">
+                        <i class="fas fa-seedling text-white text-3xl"></i>
+                    </div>
+                    <h3 class="text-2xl font-bold mb-4 text-gray-800">Monitoring Kelembaban Tanah</h3>
+                    <p class="text-gray-600 leading-relaxed mb-4">
+                        <span class="font-semibold text-green-600">Sensor Kelembaban Tanah (Soil Moisture)</span> membaca kadar air dalam tanah secara presisi. Informasi ini krusial untuk menentukan kapan waktu yang tepat untuk melakukan penyiraman.
+                    </p>
+                    <p class="text-gray-600 leading-relaxed mb-6">
+                        Dengan monitoring kelembaban tanah yang akurat, petani dapat <span class="font-semibold text-green-600">mengoptimalkan penggunaan air</span> dan memastikan tanaman tidak kekurangan atau kelebihan air.
+                    </p>
+                    <div class="flex items-center space-x-2 text-sm text-green-600 font-semibold">
+                        <i class="fas fa-check-circle"></i>
+                        <span>Sensor Capacitive</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Fitur Tambahan - LCD Display -->
+            <div class="bg-gradient-to-r from-purple-500 to-pink-500 rounded-3xl p-12 text-white shadow-2xl mb-16">
+                <div class="grid md:grid-cols-2 gap-12 items-center">
+                    <div>
+                        <div class="inline-block px-4 py-2 bg-white/20 backdrop-blur-sm rounded-full text-sm font-semibold mb-6 border border-white/30">
+                            <i class="fas fa-tv mr-2"></i>Display Technology
+                        </div>
+                        <h3 class="text-4xl font-black mb-6">
+                            Tampilan LCD I2C 16x2 yang Informatif
+                        </h3>
+                        <p class="text-purple-50 leading-relaxed text-lg mb-6">
+                            LCD I2C 16x2 menampilkan <span class="font-semibold text-white">semua data sensor secara bersamaan</span> dalam format yang mudah dibaca. Petani dapat langsung melihat kondisi tanaman tanpa perlu membuka aplikasi atau perangkat lain.
+                        </p>
+                        <div class="space-y-4">
+                            <div class="flex items-center space-x-3">
+                                <div class="w-10 h-10 bg-white/20 rounded-lg flex items-center justify-center">
+                                    <i class="fas fa-eye text-xl"></i>
+                                </div>
+                                <div>
+                                    <h4 class="font-bold">Mudah Dibaca</h4>
+                                    <p class="text-sm text-purple-50">Karakter besar dan kontras tinggi</p>
+                                </div>
+                            </div>
+                            <div class="flex items-center space-x-3">
+                                <div class="w-10 h-10 bg-white/20 rounded-lg flex items-center justify-center">
+                                    <i class="fas fa-bolt text-xl"></i>
+                                </div>
+                                <div>
+                                    <h4 class="font-bold">Hemat Daya</h4>
+                                    <p class="text-sm text-purple-50">Konsumsi listrik sangat rendah</p>
+                                </div>
+                            </div>
+                            <div class="flex items-center space-x-3">
+                                <div class="w-10 h-10 bg-white/20 rounded-lg flex items-center justify-center">
+                                    <i class="fas fa-plug text-xl"></i>
+                                </div>
+                                <div>
+                                    <h4 class="font-bold">Instalasi Mudah</h4>
+                                    <p class="text-sm text-purple-50">Hanya butuh 2 kabel I2C (SDA & SCL)</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="bg-white/10 backdrop-blur-sm rounded-2xl p-8 border border-white/20">
+                        <div class="bg-gradient-to-br from-gray-800 to-gray-900 rounded-xl p-6 font-mono">
+                            <div class="flex items-center space-x-2 mb-4">
+                                <div class="w-3 h-3 bg-red-500 rounded-full"></div>
+                                <div class="w-3 h-3 bg-yellow-500 rounded-full"></div>
+                                <div class="w-3 h-3 bg-green-500 rounded-full"></div>
+                                <span class="text-xs text-gray-400 ml-2">LCD 16x2 Display</span>
+                            </div>
+                            <div class="bg-green-400/20 border-2 border-green-400 rounded-lg p-4 text-green-300 text-sm leading-relaxed">
+                                <div class="mb-2">Temp: 28°C  Hum:65%</div>
+                                <div>Soil Moist:  72%</div>
+                            </div>
+                            <div class="mt-4 text-xs text-gray-400 text-center">
+                                ↑ Contoh tampilan real-time di LCD
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Komponen Hardware -->
+            <div class="bg-white rounded-3xl shadow-xl p-12 border border-gray-100">
+                <div class="text-center mb-12">
+                    <h3 class="text-3xl font-bold mb-4 text-gray-800">
+                        <i class="fas fa-microchip text-green-600 mr-3"></i>
+                        Komponen Hardware yang Digunakan
+                    </h3>
+                    <p class="text-gray-600">Perangkat keras berkualitas tinggi untuk performa optimal</p>
+                </div>
+                <div class="grid grid-cols-2 md:grid-cols-5 gap-6">
+                    <div class="text-center group">
+                        <div class="w-20 h-20 bg-gradient-to-r from-green-500 to-lime-400 rounded-2xl flex items-center justify-center mx-auto mb-4 shadow-lg group-hover:scale-110 transition-transform">
+                            <i class="fas fa-microchip text-white text-3xl"></i>
+                        </div>
+                        <h4 class="font-bold text-lg text-gray-800 mb-1">ESP32</h4>
+                        <p class="text-sm text-gray-500">Mikrokontroler WiFi</p>
+                    </div>
+                    <div class="text-center group">
+                        <div class="w-20 h-20 bg-gradient-to-r from-red-500 to-orange-400 rounded-2xl flex items-center justify-center mx-auto mb-4 shadow-lg group-hover:scale-110 transition-transform">
+                            <i class="fas fa-thermometer-half text-white text-3xl"></i>
+                        </div>
+                        <h4 class="font-bold text-lg text-gray-800 mb-1">DHT11</h4>
+                        <p class="text-sm text-gray-500">Sensor Suhu & Humidity</p>
+                    </div>
+                    <div class="text-center group">
+                        <div class="w-20 h-20 bg-gradient-to-r from-green-600 to-emerald-400 rounded-2xl flex items-center justify-center mx-auto mb-4 shadow-lg group-hover:scale-110 transition-transform">
+                            <i class="fas fa-water text-white text-3xl"></i>
+                        </div>
+                        <h4 class="font-bold text-lg text-gray-800 mb-1">Soil Moisture</h4>
+                        <p class="text-sm text-gray-500">Sensor Kelembaban Tanah</p>
+                    </div>
+                    <div class="text-center group">
+                        <div class="w-20 h-20 bg-gradient-to-r from-purple-500 to-pink-400 rounded-2xl flex items-center justify-center mx-auto mb-4 shadow-lg group-hover:scale-110 transition-transform">
+                            <i class="fas fa-tv text-white text-3xl"></i>
+                        </div>
+                        <h4 class="font-bold text-lg text-gray-800 mb-1">LCD I2C</h4>
+                        <p class="text-sm text-gray-500">Display 16x2</p>
+                    </div>
+                    <div class="text-center group">
+                        <div class="w-20 h-20 bg-gradient-to-r from-gray-600 to-gray-400 rounded-2xl flex items-center justify-center mx-auto mb-4 shadow-lg group-hover:scale-110 transition-transform">
+                            <i class="fas fa-border-all text-white text-3xl"></i>
+                        </div>
+                        <h4 class="font-bold text-lg text-gray-800 mb-1">Breadboard</h4>
+                        <p class="text-sm text-gray-500">Papan Rangkaian</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Tentang Pembuat -->
+    <section id="tentang" class="py-24 px-4 bg-white">
+        <div class="max-w-5xl mx-auto">
+            <div class="text-center mb-16">
+                <span class="text-green-600 font-semibold text-sm uppercase tracking-wider">Tim Pengembang</span>
+                <h2 class="text-4xl md:text-5xl font-black mt-3 mb-4 text-gray-800">
+                    Tentang Pembuat
+                </h2>
+                <div class="garis-dekorasi mx-auto mb-6"></div>
+                <p class="text-gray-600 text-lg max-w-2xl mx-auto">
+                    Proyek ini dikembangkan sebagai bagian dari pembelajaran dan implementasi teknologi IoT dalam bidang pertanian modern
+                </p>
+            </div>
+            
+            <div class="bg-gradient-to-br from-green-50 via-lime-50 to-white p-12 md:p-16 rounded-3xl bayangan-elegan border border-green-100">
+                <div class="flex flex-col md:flex-row items-center gap-12">
+                    <div class="flex-shrink-0">
+                        <div class="w-48 h-48 bg-gradient-to-r from-green-500 to-lime-400 rounded-3xl flex items-center justify-center transform rotate-6 hover:rotate-0 transition-transform shadow-2xl">
+                            <i class="fas fa-user-graduate text-white text-7xl"></i>
+                        </div>
+                    </div>
+                    <div class="flex-1 text-center md:text-left">
+                        <h3 class="text-4xl font-black mb-3 text-gray-800">The founder volatile</h3>
+                        <p class="text-xl text-green-600 font-bold mb-2">
+                            <i class="fas fa-graduation-cap mr-2"></i>
+                            Jurusan SIJA (Sistem Informatika, Jaringan & Aplikasi)
+                        </p>
+                        <p class="text-lg text-gray-600 font-semibold mb-6">
+                            <i class="fas fa-school mr-2"></i>
+                            SMK Negeri 26 Jakarta
+                        </p>
+                        
+                        <div class="w-16 h-1 bg-gradient-to-r from-green-500 to-lime-400 mb-6 mx-auto md:mx-0"></div>
+                        
+                        <p class="text-gray-700 leading-relaxed mb-6 text-lg">
+                            Proyek <span class="font-semibold text-green-600">"Sistem Monitoring Suhu & Kelembaban Tanaman Otomatis"</span> ini merupakan wujud implementasi pembelajaran tentang <span class="font-semibold">Internet of Things (IoT)</span> dan sistem embedded untuk menciptakan solusi teknologi yang bermanfaat bagi masyarakat, khususnya di sektor pertanian.
+                        </p>
+                        
+                        <p class="text-gray-700 leading-relaxed mb-8 text-lg">
+                            Dikembangkan dengan penuh dedikasi sebagai bagian dari kompetensi keahlian di jurusan SIJA, proyek ini bertujuan untuk <span class="font-semibold text-green-600">membantu petani dan penghobi tanaman</span> dalam memonitor kondisi lingkungan tanaman secara real-time menggunakan teknologi yang mudah diakses dan cost-effective.
+                        </p>
+                        
+                        <div class="flex flex-wrap gap-3 justify-center md:justify-start mb-8">
+                            <span class="px-5 py-2.5 bg-white rounded-xl text-sm font-bold text-gray-700 border-2 border-green-200 shadow-sm hover:shadow-md transition-shadow">
+                                <i class="fas fa-code mr-2 text-green-600"></i>IoT Developer
+                            </span>
+                            <span class="px-5 py-2.5 bg-white rounded-xl text-sm font-bold text-gray-700 border-2 border-green-200 shadow-sm hover:shadow-md transition-shadow">
+                                <i class="fas fa-microchip mr-2 text-green-600"></i>ESP32 Enthusiast
+                            </span>
+                            <span class="px-5 py-2.5 bg-white rounded-xl text-sm font-bold text-gray-700 border-2 border-green-200 shadow-sm hover:shadow-md transition-shadow">
+                                <i class="fas fa-leaf mr-2 text-green-600"></i>Smart Agriculture
+                            </span>
+                            <span class="px-5 py-2.5 bg-white rounded-xl text-sm font-bold text-gray-700 border-2 border-green-200 shadow-sm hover:shadow-md transition-shadow">
+                                <i class="fas fa-robot mr-2 text-green-600"></i>Embedded System
+                            </span>
+                        </div>
+
+                        <div class="bg-gradient-to-r from-green-100 to-lime-100 rounded-2xl p-6 border border-green-200">
+                            <p class="text-gray-700 leading-relaxed italic">
+                                <i class="fas fa-quote-left text-green-600 mr-2"></i>
+                                "Teknologi IoT bukan hanya tentang konektivitas, tetapi tentang bagaimana kita menggunakan data untuk membuat keputusan yang lebih baik dan meningkatkan kualitas hidup. Proyek ini adalah langkah kecil menuju pertanian yang lebih cerdas dan berkelanjutan."
+                                <i class="fas fa-quote-right text-green-600 ml-2"></i>
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="bg-gradient-to-r from-green-600 to-lime-500 text-white py-16 px-4">
+        <div class="max-w-7xl mx-auto">
+            <div class="grid md:grid-cols-4 gap-12 mb-12">
+                <!-- Kolom 1 -->
+                <div class="md:col-span-2">
+                    <div class="flex items-center space-x-3 mb-6">
+                        <div class="w-14 h-14 bg-white/20 backdrop-blur-sm rounded-xl flex items-center justify-center border border-white/30">
+                            <i class="fas fa-leaf text-2xl"></i>
+                        </div>
+                        <div>
+                            <h3 class="text-2xl font-bold">SmartPlant Monitor</h3>
+                            <p class="text-sm text-green-100">IoT Smart Farming Solution</p>
+                        </div>
+                    </div>
+                    <p class="text-green-50 leading-relaxed mb-6 max-w-md">
+                        Proyek inovasi teknologi IoT untuk sistem monitoring suhu dan kelembaban tanaman otomatis berbasis ESP32, DHT11, dan sensor kelembaban tanah dengan tampilan LCD I2C 16x2.
+                    </p>
+                    <div class="flex space-x-4">
+                        <a href="#" class="w-11 h-11 bg-white/20 backdrop-blur-sm rounded-xl flex items-center justify-center hover:bg-white/30 transition-all border border-white/30 hover:scale-110">
+                            <i class="fab fa-instagram text-lg"></i>
+                        </a>
+                        <a href="#" class="w-11 h-11 bg-white/20 backdrop-blur-sm rounded-xl flex items-center justify-center hover:bg-white/30 transition-all border border-white/30 hover:scale-110">
+                            <i class="fab fa-github text-lg"></i>
+                        </a>
+                        <a href="#" class="w-11 h-11 bg-white/20 backdrop-blur-sm rounded-xl flex items-center justify-center hover:bg-white/30 transition-all border border-white/30 hover:scale-110">
+                            <i class="fab fa-linkedin text-lg"></i>
+                        </a>
+                        <a href="#" class="w-11 h-11 bg-white/20 backdrop-blur-sm rounded-xl flex items-center justify-center hover:bg-white/30 transition-all border border-white/30 hover:scale-110">
+                            <i class="fab fa-youtube text-lg"></i>
+                        </a>
+                    </div>
+                </div>
+                
+                <!-- Kolom 2 -->
+                <div>
+                    <h4 class="text-lg font-bold mb-6 flex items-center">
+                        <i class="fas fa-link mr-2"></i>
+                        Navigasi Cepat
+                    </h4>
+                    <ul class="space-y-3">
+                        <li><a href="#beranda" class="text-green-50 hover:text-white transition-colors flex items-center group"><i class="fas fa-chevron-right mr-2 text-xs group-hover:translate-x-1 transition-transform"></i>Beranda</a></li>
+                        <li><a href="#alasan" class="text-green-50 hover:text-white transition-colors flex items-center group"><i class="fas fa-chevron-right mr-2 text-xs group-hover:translate-x-1 transition-transform"></i>Mengapa Proyek Ini?</a></li>
+                        <li><a href="#fitur" class="text-green-50 hover:text-white transition-colors flex items-center group"><i class="fas fa-chevron-right mr-2 text-xs group-hover:translate-x-1 transition-transform"></i>Fitur Unggulan</a></li>
+                        <li><a href="#tentang" class="text-green-50 hover:text-white transition-colors flex items-center group"><i class="fas fa-chevron-right mr-2 text-xs group-hover:translate-x-1 transition-transform"></i>Tentang Pembuat</a></li>
+                    </ul>
+                </div>
+                
+                <!-- Kolom 3 -->
+                <div>
+                    <h4 class="text-lg font-bold mb-6 flex items-center">
+                        <i class="fas fa-info-circle mr-2"></i>
+                        Kontak
+                    </h4>
+                    <ul class="space-y-4">
+                        <li class="flex items-start">
+                            <i class="fas fa-school mt-1 mr-3 text-lg"></i>
+                            <div>
+                                <p class="font-semibold">SMK Negeri 26 Jakarta</p>
+                                <p class="text-sm text-green-50">Jurusan SIJA</p>
+                            </div>
+                        </li>
+                        <li class="flex items-center">
+                            <i class="fas fa-globe mr-3 text-lg"></i>
+                            <span class="text-green-50">www.smkn26jakarta.sch.id</span>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+            
+            <div class="border-t border-white/20 pt-8 flex flex-col md:flex-row justify-between items-center">
+                <p class="text-green-50 mb-4 md:mb-0 text-center md:text-left">
+                    © 2025 SMK Negeri 26 Jakarta | Dibuat oleh Tim volatile <span class="font-bold">SMK NEGERI 26 JAKARTA</span>
+                </p>
+                <div class="flex items-center space-x-2 text-green-50 text-sm">
+                    <i class="fas fa-code"></i>
+                    <span>Powered by ESP32 & IoT Technology</span>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Tombol Chatbot Floating -->
+    <a href="chatbot/index.html" class="tombol-chatbot" title="Tanya Asisten Virtual">
+        <i class="fas fa-comments"></i>
+    </a>
+
+    <!-- Scripts -->
+    <script>
+        // Konfigurasi untuk animasi scroll
+        const pengaturanObserver = {
+            threshold: 0.1,
+            rootMargin: '0px 0px -50px 0px'
+        };
+
+        // Fungsi callback untuk observer
+        const callbackObserver = (entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('animate-fade-in-up');
+                    entry.target.style.opacity = '1';
+                }
+            });
+        };
+
+        // Membuat observer baru
+        const observer = new IntersectionObserver(callbackObserver, pengaturanObserver);
+
+        // Observe semua elemen yang ingin dianimasikan
+        const elemenAnimasi = document.querySelectorAll('.kartu-fitur, .kartu-alasan');
+        elemenAnimasi.forEach(elemen => {
+            elemen.style.opacity = '0';
+            observer.observe(elemen);
+        });
+
+        // Smooth scroll untuk navigasi
+        document.querySelectorAll('a[href^="#"]').forEach(tautan => {
+            tautan.addEventListener('click', function (e) {
+                e.preventDefault();
+                const targetId = this.getAttribute('href');
+                const targetElemen = document.querySelector(targetId);
+                
+                if (targetElemen) {
+                    const posisiHeader = 80;
+                    const posisiTarget = targetElemen.getBoundingClientRect().top + window.pageYOffset - posisiHeader;
+                    
+                    window.scrollTo({
+                        top: posisiTarget,
+                        behavior: 'smooth'
+                    });
+                }
+            });
+        });
+
+        // Navbar background saat scroll
+        const navbar = document.querySelector('nav');
+        let posisiScrollSebelumnya = window.pageYOffset;
+
+        window.addEventListener('scroll', () => {
+            const posisiScrollSaatIni = window.pageYOffset;
+            
+            if (posisiScrollSaatIni > 100) {
+                navbar.classList.add('shadow-lg');
+                navbar.classList.remove('bg-white/90');
+                navbar.classList.add('bg-white/95');
+            } else {
+                navbar.classList.remove('shadow-lg');
+                navbar.classList.remove('bg-white/95');
+                navbar.classList.add('bg-white/90');
+            }
+            
+            posisiScrollSebelumnya = posisiScrollSaatIni;
+        });
+
+        // Efek parallax ringan pada hero
+        window.addEventListener('scroll', () => {
+            const posisiScroll = window.pageYOffset;
+            const heroSection = document.querySelector('.latar-belakang-hero');
+            if (heroSection && posisiScroll < window.innerHeight) {
+                heroSection.style.transform = `translate
+Y(${posisiScroll * 0.3}px)`;
+            }
+        });
+
+        // Animasi counter untuk statistik
+        const elemenStatistik = document.querySelectorAll('.gradient-teks');
+        let sudahDijalankan = false;
+
+        const animasiCounter = (elemen, target, suffix = '', durasi = 2000) => {
+            const langkahWaktu = 50;
+            const langkahNilai = target / (durasi / langkahWaktu);
+            let nilaiSekarang = 0;
+            
+            const timer = setInterval(() => {
+                nilaiSekarang += langkahNilai;
+                if (nilaiSekarang >= target) {
+                    clearInterval(timer);
+                    nilaiSekarang = target;
+                }
+                elemen.textContent = Math.floor(nilaiSekarang) + suffix;
+            }, langkahWaktu);
+        };
+
+        // Deteksi scroll untuk animasi statistik
+        window.addEventListener('scroll', () => {
+            if (!sudahDijalankan) {
+                const elemenPertama = document.querySelector('.gradient-teks');
+                if (elemenPertama) {
+                    const posisiStatistik = elemenPertama.getBoundingClientRect().top;
+                    const tinggiLayar = window.innerHeight;
+                    
+                    if (posisiStatistik < tinggiLayar * 0.8) {
+                        sudahDijalankan = true;
+                    }
+                }
+            }
+        });
+
+        // Efek hover pada kartu dengan tilt
+        document.querySelectorAll('.kartu-fitur, .kartu-alasan').forEach(kartu => {
+            kartu.addEventListener('mousemove', (e) => {
+                const rect = kartu.getBoundingClientRect();
+                const x = e.clientX - rect.left;
+                const y = e.clientY - rect.top;
+                
+                const centerX = rect.width / 2;
+                const centerY = rect.height / 2;
+                
+                const rotateX = (y - centerY) / 20;
+                const rotateY = (centerX - x) / 20;
+                
+                kartu.style.transform = `perspective(1000px) rotateX(${rotateX}deg) rotateY(${rotateY}deg) translateY(-12px) scale(1.02)`;
+            });
+            
+            kartu.addEventListener('mouseleave', () => {
+                kartu.style.transform = '';
+            });
+        });
+
+        // Loading animation untuk tombol download
+        document.querySelectorAll('a[download]').forEach(tombol => {
+            tombol.addEventListener('click', function(e) {
+                const iconElement = this.querySelector('i');
+                const originalClass = iconElement.className;
+                
+                iconElement.className = 'fas fa-spinner fa-spin mr-3';
+                
+                setTimeout(() => {
+                    iconElement.className = 'fas fa-check-circle mr-3';
+                    
+                    setTimeout(() => {
+                        iconElement.className = originalClass;
+                    }, 2000);
+                }, 500);
+            });
+        });
+
+        // Animasi untuk ikon floating
+        const floatingIcons = document.querySelectorAll('.animasi-mengambang .absolute');
+        floatingIcons.forEach((icon, index) => {
+            setInterval(() => {
+                icon.style.transform = icon.style.transform.includes('rotate(0deg)') 
+                    ? (index === 0 ? 'rotate(12deg)' : 'rotate(-12deg)')
+                    : 'rotate(0deg)';
+            }, 3000 + (index * 500));
+        });
+
+        // Deteksi mobile untuk menonaktifkan beberapa efek
+        const isMobile = window.innerWidth < 768;
+        if (isMobile) {
+            document.querySelectorAll('.kartu-fitur, .kartu-alasan').forEach(kartu => {
+                kartu.removeEventListener('mousemove', () => {});
+                kartu.removeEventListener('mouseleave', () => {});
+            });
+        }
+
+        // Console log dengan style (Easter egg)
+        console.log('%c🌿 SmartPlant Monitor IoT System', 'color: #10b981; font-size: 24px; font-weight: bold;');
+        console.log('%c👨‍💻 Developed by founder Vollatile Team', 'color: #84cc16; font-size: 16px;');
+        console.log('%c🏫 SMK Negeri 26 Jakarta - Jurusan SIJA', 'color: #6b7280; font-size: 14px;');
+        console.log('%c📡 Powered by ESP32, DHT11, Soil Moisture Sensor & LCD I2C 16x2', 'color: #3b82f6; font-size: 12px;');
+        console.log('%c\n💡 Interested in IoT? Check out the source code!', 'color: #f59e0b; font-size: 14px; font-style: italic;');
+
+        // Performance monitoring
+        window.addEventListener('load', () => {
+            const waktuMuat = performance.now();
+            console.log(`⚡ Halaman dimuat dalam ${waktuMuat.toFixed(2)}ms`);
+        });
+
+        // Scroll to top button behavior untuk chatbot
+        let lastScrollTop = 0;
+        const chatbotButton = document.querySelector('.tombol-chatbot');
+        
+        window.addEventListener('scroll', () => {
+            const scrollTop = window.pageYOffset || document.documentElement.scrollTop;
+            
+            if (scrollTop > 300) {
+                chatbotButton.style.opacity = '1';
+                chatbotButton.style.pointerEvents = 'auto';
+            } else {
+                chatbotButton.style.opacity = '0.7';
+            }
+            
+            lastScrollTop = scrollTop;
+        }, false);
+
+        // Preload images untuk performa lebih baik
+        const preloadImages = () => {
+            const images = [
+                'https://images.unsplash.com/photo-1530836369250-ef72a3f5cda8?w=1200&h=630&fit=crop'
+            ];
+            
+            images.forEach(src => {
+                const img = new Image();
+                img.src = src;
+            });
+        };
+
+        // Jalankan preload setelah DOM ready
+        if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', preloadImages);
+        } else {
+            preloadImages();
+        }
+
+        // Keyboard navigation
+        document.addEventListener('keydown', (e) => {
+            // Ctrl/Cmd + K untuk fokus ke search (future feature)
+            if ((e.ctrlKey || e.metaKey) && e.key === 'k') {
+                e.preventDefault();
+                console.log('Search feature coming soon!');
+            }
+            
+            // ESC untuk close modal (jika ada)
+            if (e.key === 'Escape') {
+                // Close any open modals
+            }
+        });
+
+        // Update copyright year otomatis
+        const updateCopyrightYear = () => {
+            const currentYear = new Date().getFullYear();
+            const copyrightElements = document.querySelectorAll('footer p');
+            copyrightElements.forEach(el => {
+                if (el.textContent.includes('©')) {
+                    el.innerHTML = el.innerHTML.replace(/© \d{4}/, `© ${currentYear}`);
+                }
+            });
+        };
+        
+        updateCopyrightYear();
+
+        // Lazy loading untuk performa
+        if ('IntersectionObserver' in window) {
+            const lazyLoadObserver = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        entry.target.classList.add('loaded');
+                    }
+                });
+            });
+
+            document.querySelectorAll('section').forEach(section => {
+                lazyLoadObserver.observe(section);
+            });
+        }
+
+        // Toast notification untuk download (optional enhancement)
+        const showToast = (message, type = 'success') => {
+            const toast = document.createElement('div');
+            toast.className = `fixed top-24 right-4 px-6 py-4 rounded-xl shadow-2xl transform translate-x-full transition-transform duration-300 z-50 ${
+                type === 'success' ? 'bg-green-500' : 'bg-red-500'
+            } text-white font-semibold`;
+            toast.innerHTML = `
+                <div class="flex items-center space-x-3">
+                    <i class="fas fa-${type === 'success' ? 'check-circle' : 'exclamation-circle'} text-xl"></i>
+                    <span>${message}</span>
+                </div>
+            `;
+            
+            document.body.appendChild(toast);
+            
+            setTimeout(() => {
+                toast.style.transform = 'translateX(0)';
+            }, 100);
+            
+            setTimeout(() => {
+                toast.style.transform = 'translateX(150%)';
+                setTimeout(() => toast.remove(), 300);
+            }, 3000);
+        };
+
+        // Enhanced download tracking
+        document.querySelectorAll('a[download]').forEach(link => {
+            link.addEventListener('click', () => {
+                setTimeout(() => {
+                    showToast('Download dimulai! File akan segera tersimpan.', 'success');
+                }, 100);
+            });
+        });
+    </script>
+
+</body>
+</html>
